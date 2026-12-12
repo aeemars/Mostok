@@ -14,6 +14,8 @@ import (
 	"github.com/aeemars/stock-sentinel/internal/config"
 	"github.com/aeemars/stock-sentinel/internal/db"
 	"github.com/aeemars/stock-sentinel/internal/middleware"
+	"github.com/aeemars/stock-sentinel/internal/scheduler"
+	"github.com/aeemars/stock-sentinel/internal/workflow"
 )
 
 func main() {
@@ -28,6 +30,10 @@ func main() {
 		os.Exit(1)
 	}
 	defer pool.Close()
+
+	scheduler.Start(ctx, cfg.MarketCloseHour, cfg.MarketCloseMinute, func(jobCtx context.Context) error {
+		return workflow.RunRootWorkflow(jobCtx, pool, cfg, nil, nil)
+	})
 
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) {
