@@ -1,0 +1,43 @@
+{
+  "description": "Phase 1 API, Auth, CSRF, and Business Logic Baseline Cases for Stock-Sentinel Go Migration",
+  "http_cases": [
+    {"name": "root_redirects_to_dashboard", "method": "GET", "path": "/", "expected_status": 303, "expected_location_contains": "/dashboard"},
+    {"name": "login_page_public", "method": "GET", "path": "/login", "expected_status": 200},
+    {"name": "register_page_public", "method": "GET", "path": "/register", "expected_status": 200},
+    {"name": "protected_dashboard_redirects", "method": "GET", "path": "/dashboard", "expected_status": 303, "expected_location_contains": "/login"},
+    {"name": "protected_alerts_redirects", "method": "GET", "path": "/alerts", "expected_status": 303, "expected_location_contains": "/login"},
+    {"name": "protected_analytics_redirects", "method": "GET", "path": "/analytics", "expected_status": 303, "expected_location_contains": "/login"},
+    {"name": "protected_settings_redirects", "method": "GET", "path": "/settings", "expected_status": 303, "expected_location_contains": "/login"},
+    {"name": "protected_support_redirects", "method": "GET", "path": "/support", "expected_status": 303, "expected_location_contains": "/login"},
+    {"name": "protected_portfolio_redirects", "method": "GET", "path": "/portfolio/1", "expected_status": 303, "expected_location_contains": "/login"},
+    {"name": "protected_api_live_prices_401", "method": "GET", "path": "/portfolio/1/live-prices", "headers": {"Accept": "application/json"}, "expected_status": 401},
+    {"name": "csrf_missing_on_login_post", "method": "POST", "path": "/login", "form": {"identifier": "test", "password": "pass"}, "expected_status": 303, "sets_session_cookie": true},
+    {"name": "cron_workflow_without_secret_or_auth", "method": "POST", "path": "/api/run-workflow", "expected_status_in": [401, 503]}
+  ],
+  "math_cases": [
+    {
+      "name": "weighted_average_buy_price_equal_lots",
+      "shares_1": 10.0, "price_1": 100.0,
+      "shares_2": 10.0, "price_2": 120.0,
+      "expected_total_shares": 20.0, "expected_avg_price": 110.0
+    },
+    {
+      "name": "weighted_average_buy_price_unequal_lots",
+      "shares_1": 15.0, "price_1": 150.0,
+      "shares_2": 5.0, "price_2": 200.0,
+      "expected_total_shares": 20.0, "expected_avg_price": 162.5
+    },
+    {
+      "name": "pnl_calculation",
+      "shares": 10.0, "buy_price": 100.0, "current_price": 125.5,
+      "expected_cost_basis": 1000.0, "expected_market_value": 1255.0,
+      "expected_pnl": 255.0, "expected_pnl_pct": 25.5
+    }
+  ],
+  "ai_simulation_cases": [
+    {"pnl_pct": 25.0, "expected_signal": "TAKE_PROFIT", "expected_risk": "MEDIUM"},
+    {"pnl_pct": 10.0, "expected_signal": "BULLISH", "expected_risk": "LOW"},
+    {"pnl_pct": 0.0, "expected_signal": "NEUTRAL", "expected_risk": "LOW"},
+    {"pnl_pct": -10.0, "expected_signal": "BEARISH", "expected_risk": "HIGH"}
+  ]
+}
