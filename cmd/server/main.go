@@ -13,6 +13,8 @@ import (
 
 	"github.com/aeemars/stock-sentinel/internal/config"
 	"github.com/aeemars/stock-sentinel/internal/db"
+	"github.com/aeemars/stock-sentinel/internal/handlers"
+	"github.com/aeemars/stock-sentinel/internal/market"
 	"github.com/aeemars/stock-sentinel/internal/middleware"
 	"github.com/aeemars/stock-sentinel/internal/scheduler"
 	"github.com/aeemars/stock-sentinel/internal/workflow"
@@ -35,7 +37,11 @@ func main() {
 		return workflow.RunRootWorkflow(jobCtx, pool, cfg, nil, nil)
 	})
 
+	mkt := market.NewClient()
+	srvHandlers := handlers.NewServer(cfg, pool, mkt, nil)
+
 	mux := http.NewServeMux()
+	srvHandlers.RegisterRoutes(mux)
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		_, _ = w.Write([]byte(`{"status":"ok"}`))
