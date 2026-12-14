@@ -1,0 +1,112 @@
+{{define "title"}}Portfolios - Stock Sentinel{{end}}
+{{define "content"}}
+<header class="mb-8 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+  <div>
+    <h1 class="font-display text-3xl font-bold text-on-surface tracking-tight">Your Portfolios</h1>
+    <p class="text-sm text-on-surface-variant mt-1">Manage your asset collections and track aggregate performance.</p>
+  </div>
+</header>
+
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+  <aside class="lg:col-span-4 flex flex-col gap-5">
+    <div class="glass-card rounded-xl p-6 stagger-card">
+      <div class="flex items-center gap-2 text-on-surface-variant border-b border-outline-variant/20 pb-3 mb-4">
+        <span class="material-symbols-outlined text-lg">bar_chart</span>
+        <h2 class="font-display text-sm font-semibold uppercase tracking-wider">Portfolio Statistics</h2>
+      </div>
+      <div class="grid grid-cols-2 gap-4">
+        <div>
+          <span class="font-mono text-3xl font-semibold text-primary">{{len .Portfolios}}</span>
+          <p class="text-[11px] uppercase tracking-wider text-on-surface-variant mt-1">Total Portfolios</p>
+        </div>
+        <div>
+          <span class="font-mono text-3xl font-semibold text-secondary">{{.TotalHoldings}}</span>
+          <p class="text-[11px] uppercase tracking-wider text-on-surface-variant mt-1">Total Holdings</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="glass-card rounded-xl p-6 border-t-2 border-t-primary stagger-card">
+      <div class="flex items-center gap-2 text-primary mb-4">
+        <span class="material-symbols-outlined text-lg">add_circle</span>
+        <h2 class="font-display text-base font-semibold">Quick Create</h2>
+      </div>
+      <form method="POST" action="/portfolio/create" data-async-feedback class="flex flex-col gap-3">
+        <input type="hidden" name="csrf_token" value="{{.CSRFToken}}"/>
+        <div>
+          <label class="block text-[11px] uppercase tracking-wider text-on-surface-variant mb-1">Portfolio Name</label>
+          <input name="name" required placeholder="e.g., Tech Stocks" class="w-full rounded-lg bg-surface-high border border-outline-variant/40 px-3 py-2 text-sm text-on-surface focus:outline-none focus:border-primary"/>
+        </div>
+        <div>
+          <label class="block text-[11px] uppercase tracking-wider text-on-surface-variant mb-1">Description (optional)</label>
+          <input name="description" placeholder="Brief description" class="w-full rounded-lg bg-surface-high border border-outline-variant/40 px-3 py-2 text-sm text-on-surface focus:outline-none focus:border-primary"/>
+        </div>
+        <button type="submit" class="btn-press mt-1 w-full py-2 rounded-lg border border-primary/50 text-primary text-sm font-semibold hover:bg-primary/10">
+          <span class="btn-label"><span class="material-symbols-outlined text-sm">add</span> Create Portfolio</span>
+        </button>
+      </form>
+    </div>
+
+    <div class="glass-card rounded-xl p-6 stagger-card">
+      <div class="flex items-center justify-between border-b border-outline-variant/20 pb-3 mb-4">
+        <div class="flex items-center gap-2 text-primary">
+          <span class="material-symbols-outlined text-base">auto_awesome</span>
+          <h2 class="font-display text-sm font-semibold">AI Intelligence Pulse</h2>
+        </div>
+        <form method="POST" action="/alerts/scan-ai" data-async-feedback>
+          <input type="hidden" name="csrf_token" value="{{.CSRFToken}}"/>
+          <button type="submit" class="btn-press text-xs text-primary hover:underline font-semibold flex items-center gap-1">
+            <span class="btn-label"><span class="material-symbols-outlined text-xs">play_arrow</span> Scan</span>
+          </button>
+        </form>
+      </div>
+      {{if .RecentAIAlerts}}
+      <div class="flex flex-col gap-2.5">
+        {{range .RecentAIAlerts}}
+        <div class="p-3 rounded-lg bg-surface-high/60 border border-outline-variant/20">
+          <div class="flex items-center justify-between text-xs mb-1">
+            <span class="text-primary font-medium">{{.PortfolioName}}</span>
+            <span class="font-mono text-[10px] text-on-surface-variant">{{.CreatedAt.Format "Jan 02, 15:04"}}</span>
+          </div>
+          <p class="text-xs text-on-surface leading-relaxed">{{splitFirstLine .Message}}</p>
+        </div>
+        {{end}}
+        <a href="/alerts" class="btn-press text-xs text-center text-on-surface-variant hover:text-primary pt-1">View all AI alerts &rarr;</a>
+      </div>
+      {{else}}
+      <p class="text-xs text-on-surface-variant text-center py-2">No alerts generated yet. Click Scan to run AI diagnostics.</p>
+      {{end}}
+    </div>
+  </aside>
+
+  <section class="lg:col-span-8">
+    {{if .Portfolios}}
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      {{range .Portfolios}}
+      <a href="/portfolio/{{.ID}}" class="glass-card card-interactive btn-press rounded-xl p-6 flex flex-col justify-between gap-4 stagger-card">
+        <div>
+          <div class="flex items-start justify-between gap-2">
+            <h3 class="font-display text-lg font-bold text-on-surface">{{.Name}}</h3>
+            <span class="font-mono text-xs px-2.5 py-0.5 rounded-full bg-primary/15 text-primary">{{.HoldingsCount}} holdings</span>
+          </div>
+          {{if .Description}}
+          <p class="text-xs text-on-surface-variant mt-2 line-clamp-2">{{.Description}}</p>
+          {{end}}
+        </div>
+        <div class="flex items-center justify-between text-xs text-on-surface-variant pt-3 border-t border-outline-variant/20">
+          <span>Created {{.CreatedAt.Format "Jan 02, 2006"}}</span>
+          <span class="text-primary font-medium">Open &rarr;</span>
+        </div>
+      </a>
+      {{end}}
+    </div>
+    {{else}}
+    <div class="glass-card rounded-xl p-12 text-center stagger-card">
+      <span class="material-symbols-outlined text-4xl text-primary/60 mb-2">account_balance_wallet</span>
+      <h3 class="font-display text-lg font-semibold text-on-surface">No portfolios yet</h3>
+      <p class="text-sm text-on-surface-variant mt-1">Create your first portfolio using the Quick Create panel.</p>
+    </div>
+    {{end}}
+  </section>
+</div>
+{{end}}

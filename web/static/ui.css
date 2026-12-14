@@ -1,0 +1,151 @@
+:root {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+/* Tactile press feedback on all interactive buttons & pills */
+.btn-press {
+  transition: transform 160ms var(--ease-out), background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+.btn-press:active {
+  transform: scale(0.97);
+}
+
+/* Hover lift gated to fine pointers so touch devices don't stick */
+@media (hover: hover) and (pointer: fine) {
+  .card-interactive {
+    transition: transform 200ms var(--ease-out), border-color 180ms ease;
+  }
+  .card-interactive:hover {
+    transform: translateY(-2px);
+    border-color: rgba(173, 198, 255, 0.35);
+  }
+}
+
+/* Hold-to-delete destructive action (clip-path inset reveal) */
+.hold-delete {
+  position: relative;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.hold-delete-fill {
+  position: absolute;
+  inset: 0;
+  background: rgba(255, 180, 171, 0.22);
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 200ms var(--ease-out);
+  pointer-events: none;
+}
+.hold-delete.is-holding .hold-delete-fill {
+  clip-path: inset(0 0 0 0);
+  transition: clip-path 1500ms linear;
+}
+
+/* Origin-aware popovers (never scale(0)) */
+.ss-popover {
+  transform-origin: var(--transform-origin, top right);
+  opacity: 1;
+  transform: scale(1);
+  transition: transform 180ms var(--ease-out), opacity 160ms var(--ease-out);
+}
+.ss-popover[data-closed="true"] {
+  opacity: 0;
+  transform: scale(0.95);
+  pointer-events: none;
+}
+
+/* Tooltips with instant subsequent hover */
+.ss-tooltip {
+  transform-origin: var(--transform-origin, bottom center);
+  transition: transform 125ms var(--ease-out), opacity 125ms var(--ease-out);
+}
+.ss-tooltip[data-instant="true"] {
+  transition-duration: 0ms;
+}
+
+/* Interruptible CSS-transition toasts with @starting-style */
+.ss-toast-stack {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 360px;
+}
+.ss-toast {
+  opacity: 1;
+  transform: translateY(0);
+  transition: transform 400ms ease, opacity 400ms ease;
+}
+@starting-style {
+  .ss-toast {
+    opacity: 0;
+    transform: translateY(100%);
+  }
+}
+.ss-toast[data-closing="true"] {
+  opacity: 0;
+  transform: translateY(100%);
+}
+
+/* Blur-masked async state transition (AI scan / price refresh) */
+.btn-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: filter 200ms ease, opacity 200ms ease;
+}
+.is-loading .btn-label {
+  filter: blur(2px);
+  opacity: 0.7;
+}
+
+/* Non-uniform short stagger on initial dashboard mount (never blocks interaction) */
+.stagger-card {
+  opacity: 0;
+  transform: translateY(8px);
+  animation: ssFadeIn 280ms var(--ease-out) forwards;
+}
+.stagger-card:nth-child(1) { animation-delay: 0ms; }
+.stagger-card:nth-child(2) { animation-delay: 40ms; }
+.stagger-card:nth-child(3) { animation-delay: 75ms; }
+.stagger-card:nth-child(4) { animation-delay: 105ms; }
+.stagger-card:nth-child(n+5) { animation-delay: 130ms; }
+
+@keyframes ssFadeIn {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Glass surface */
+.glass-card {
+  background: rgba(25, 27, 35, 0.78);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(66, 71, 84, 0.35);
+}
+
+/* Reduced motion: remove transform motion, preserve gentle opacity */
+@media (prefers-reduced-motion: reduce) {
+  .btn-press,
+  .card-interactive,
+  .ss-popover,
+  .ss-toast,
+  .stagger-card {
+    animation: ssOpacityOnly 200ms ease forwards;
+    transition: opacity 200ms ease;
+  }
+  .btn-press:active,
+  .card-interactive:hover {
+    transform: none;
+  }
+  @keyframes ssOpacityOnly {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+}

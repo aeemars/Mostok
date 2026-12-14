@@ -1,0 +1,58 @@
+{{define "title"}}Alerts - Stock Sentinel{{end}}
+{{define "content"}}
+<div class="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+  <div>
+    <h1 class="font-display text-3xl font-bold text-on-surface">AI Alerts</h1>
+    <p class="text-sm text-on-surface-variant mt-1">Structured evaluations and risk signals generated across your portfolios.</p>
+  </div>
+  <form method="POST" action="/alerts/scan-ai" data-async-feedback>
+    <input type="hidden" name="csrf_token" value="{{.CSRFToken}}"/>
+    <button type="submit" class="btn-press px-4 py-2 rounded-lg bg-primary text-surface text-xs font-semibold">
+      <span class="btn-label"><span class="material-symbols-outlined text-sm">auto_awesome</span> Scan All Portfolios</span>
+    </button>
+  </form>
+</div>
+
+<form method="GET" action="/alerts" class="glass-card rounded-xl p-4 mb-6 flex flex-wrap items-end gap-3 stagger-card">
+  <div>
+    <label class="block text-[11px] uppercase tracking-wider text-on-surface-variant mb-1">Portfolio</label>
+    <select name="portfolio_id" class="rounded-lg bg-surface-high border border-outline-variant/40 px-3 py-1.5 text-sm text-on-surface">
+      <option value="">All portfolios</option>
+      {{range .AllPortfolios}}
+      <option value="{{.ID}}">{{.Name}}</option>
+      {{end}}
+    </select>
+  </div>
+  <div>
+    <label class="block text-[11px] uppercase tracking-wider text-on-surface-variant mb-1">From</label>
+    <input type="date" name="date_from" value="{{.DateFrom}}" class="rounded-lg bg-surface-high border border-outline-variant/40 px-3 py-1.5 text-sm text-on-surface"/>
+  </div>
+  <div>
+    <label class="block text-[11px] uppercase tracking-wider text-on-surface-variant mb-1">To</label>
+    <input type="date" name="date_to" value="{{.DateTo}}" class="rounded-lg bg-surface-high border border-outline-variant/40 px-3 py-1.5 text-sm text-on-surface"/>
+  </div>
+  <button type="submit" class="btn-press px-4 py-2 rounded-lg border border-primary/50 text-primary text-xs font-semibold hover:bg-primary/10">Filter</button>
+</form>
+
+<div class="flex flex-col gap-3">
+  {{range .Alerts}}
+  <div class="glass-card rounded-xl p-5 flex flex-col sm:flex-row sm:items-start justify-between gap-4 stagger-card">
+    <div class="space-y-1.5">
+      <div class="flex items-center gap-2 text-xs">
+        <span class="px-2 py-0.5 rounded-full bg-primary/15 text-primary font-medium">{{.PortfolioName}}</span>
+        <span class="font-mono text-on-surface-variant">{{.CreatedAt.Format "Jan 02, 2006 15:04"}}</span>
+      </div>
+      <pre class="font-sans text-sm text-on-surface whitespace-pre-wrap leading-relaxed">{{.Message}}</pre>
+    </div>
+    <form method="POST" action="/alert/{{.ID}}/dismiss" class="shrink-0">
+      <input type="hidden" name="csrf_token" value="{{$.CSRFToken}}"/>
+      <button type="submit" class="btn-press px-3 py-1.5 rounded-lg border border-outline-variant/40 text-xs text-on-surface-variant hover:text-on-surface hover:border-outline-variant">Dismiss</button>
+    </form>
+  </div>
+  {{else}}
+  <div class="glass-card rounded-xl p-10 text-center text-sm text-on-surface-variant stagger-card">
+    No alerts match the current filter. Run an AI scan to generate evaluations.
+  </div>
+  {{end}}
+</div>
+{{end}}

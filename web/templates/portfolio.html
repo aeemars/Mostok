@@ -1,0 +1,115 @@
+{{define "title"}}{{.Portfolio.Name}} - Stock Sentinel{{end}}
+{{define "content"}}
+<div class="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+  <div>
+    <a href="/dashboard" class="text-xs text-on-surface-variant hover:text-primary">&larr; Back to Portfolios</a>
+    <h1 class="font-display text-3xl font-bold text-on-surface mt-1">{{.Portfolio.Name}}</h1>
+    {{if .Portfolio.Description}}<p class="text-sm text-on-surface-variant mt-1">{{.Portfolio.Description}}</p>{{end}}
+  </div>
+  <div class="flex flex-wrap items-center gap-2">
+    <form method="POST" action="/portfolio/{{.Portfolio.ID}}/refresh-prices" data-async-feedback>
+      <input type="hidden" name="csrf_token" value="{{.CSRFToken}}"/>
+      <button type="submit" class="btn-press px-3.5 py-2 rounded-lg border border-outline-variant/40 text-xs font-semibold text-on-surface hover:border-primary/50">
+        <span class="btn-label"><span class="material-symbols-outlined text-sm">refresh</span> Refresh Prices</span>
+      </button>
+    </form>
+    <form method="POST" action="/portfolio/{{.Portfolio.ID}}/analyze-ai" data-async-feedback>
+      <input type="hidden" name="csrf_token" value="{{.CSRFToken}}"/>
+      <button type="submit" class="btn-press px-3.5 py-2 rounded-lg bg-primary text-surface text-xs font-semibold">
+        <span class="btn-label"><span class="material-symbols-outlined text-sm">auto_awesome</span> Run AI Analysis</span>
+      </button>
+    </form>
+    <form method="POST" action="/portfolio/{{.Portfolio.ID}}/delete">
+      <input type="hidden" name="csrf_token" value="{{.CSRFToken}}"/>
+      <button type="submit" data-hold-delete title="Hold 1.5s to delete portfolio" class="hold-delete btn-press px-3.5 py-2 rounded-lg border border-error/40 text-xs font-semibold text-error">
+        <span class="hold-delete-fill"></span>
+        <span class="relative z-10">Hold to Delete</span>
+      </button>
+    </form>
+  </div>
+</div>
+
+<div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+  <div class="glass-card rounded-xl p-4 stagger-card">
+    <p class="text-[11px] uppercase tracking-wider text-on-surface-variant">Market Value</p>
+    <p class="font-mono text-2xl font-semibold text-on-surface mt-1">${{printf "%.2f" .TotalValue}}</p>
+  </div>
+  <div class="glass-card rounded-xl p-4 stagger-card">
+    <p class="text-[11px] uppercase tracking-wider text-on-surface-variant">Cost Basis</p>
+    <p class="font-mono text-2xl font-semibold text-on-surface-variant mt-1">${{printf "%.2f" .TotalCost}}</p>
+  </div>
+  <div class="glass-card rounded-xl p-4 stagger-card">
+    <p class="text-[11px] uppercase tracking-wider text-on-surface-variant">Total P&amp;L</p>
+    <p class="font-mono text-2xl font-semibold mt-1 {{if ge .TotalPnL 0.0}}text-secondary{{else}}text-error{{end}}">${{printf "%.2f" .TotalPnL}}</p>
+  </div>
+  <div class="glass-card rounded-xl p-4 stagger-card">
+    <p class="text-[11px] uppercase tracking-wider text-on-surface-variant">Return %</p>
+    <p class="font-mono text-2xl font-semibold mt-1 {{if ge .TotalPnLPct 0.0}}text-secondary{{else}}text-error{{end}}">{{printf "%+.2f" .TotalPnLPct}}%</p>
+  </div>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+  <div class="lg:col-span-4 glass-card rounded-xl p-6 h-fit stagger-card">
+    <h2 class="font-display text-base font-semibold text-on-surface mb-4">Add Holding</h2>
+    <form method="POST" action="/portfolio/{{.Portfolio.ID}}/holding/create" data-async-feedback class="flex flex-col gap-3">
+      <input type="hidden" name="csrf_token" value="{{.CSRFToken}}"/>
+      <div>
+        <label class="block text-[11px] uppercase tracking-wider text-on-surface-variant mb-1">Ticker</label>
+        <input name="ticker" required placeholder="AAPL or BTC-USD" class="w-full rounded-lg bg-surface-high border border-outline-variant/40 px-3 py-2 text-sm text-on-surface uppercase focus:outline-none focus:border-primary"/>
+      </div>
+      <div>
+        <label class="block text-[11px] uppercase tracking-wider text-on-surface-variant mb-1">Shares</label>
+        <input name="shares" type="number" step="any" min="0.0001" required placeholder="10" class="w-full rounded-lg bg-surface-high border border-outline-variant/40 px-3 py-2 text-sm text-on-surface focus:outline-none focus:border-primary"/>
+      </div>
+      <div>
+        <label class="block text-[11px] uppercase tracking-wider text-on-surface-variant mb-1">Buy Price (optional)</label>
+        <input name="buy_price" type="number" step="any" min="0.0001" placeholder="Auto-fetch if blank" class="w-full rounded-lg bg-surface-high border border-outline-variant/40 px-3 py-2 text-sm text-on-surface focus:outline-none focus:border-primary"/>
+      </div>
+      <button type="submit" class="btn-press mt-1 w-full py-2 rounded-lg bg-secondary text-surface text-sm font-semibold">
+        <span class="btn-label">Add / Average Position</span>
+      </button>
+    </form>
+  </div>
+
+  <div class="lg:col-span-8 glass-card rounded-xl overflow-hidden stagger-card">
+    <table class="w-full text-left text-sm">
+      <thead class="border-b border-outline-variant/25 text-[11px] uppercase tracking-wider text-on-surface-variant bg-surface-high/40">
+        <tr>
+          <th class="px-4 py-3">Ticker</th>
+          <th class="px-4 py-3 text-right">Shares</th>
+          <th class="px-4 py-3 text-right">Buy</th>
+          <th class="px-4 py-3 text-right">Live</th>
+          <th class="px-4 py-3 text-right">P&amp;L</th>
+          <th class="px-4 py-3 text-right">Actions</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-outline-variant/15">
+        {{range .Holdings}}
+        <tr class="hover:bg-surface-high/30">
+          <td class="px-4 py-3 font-mono font-semibold text-on-surface">{{.Ticker}}</td>
+          <td class="px-4 py-3 font-mono text-right">{{printf "%.4g" .Shares}}</td>
+          <td class="px-4 py-3 font-mono text-right text-on-surface-variant">{{if hasFloat .BuyPrice}}${{printf "%.2f" (derefFloat .BuyPrice)}}{{else}}&mdash;{{end}}</td>
+          <td class="px-4 py-3 font-mono text-right">{{if hasFloat .LastPrice}}${{printf "%.2f" (derefFloat .LastPrice)}}{{else}}&mdash;{{end}}</td>
+          <td class="px-4 py-3 font-mono text-right {{if ge .PnL 0.0}}text-secondary{{else}}text-error{{end}}">
+            ${{printf "%.2f" .PnL}} ({{printf "%+.1f" .PnLPct}}%)
+          </td>
+          <td class="px-4 py-3 text-right">
+            <form method="POST" action="/holding/{{.ID}}/delete" class="inline">
+              <input type="hidden" name="csrf_token" value="{{$.CSRFToken}}"/>
+              <button type="submit" data-hold-delete title="Hold 1.5s to remove holding" class="hold-delete btn-press px-2.5 py-1 rounded border border-error/30 text-xs text-error">
+                <span class="hold-delete-fill"></span>
+                <span class="relative z-10">Hold to Remove</span>
+              </button>
+            </form>
+          </td>
+        </tr>
+        {{else}}
+        <tr>
+          <td colspan="6" class="px-4 py-10 text-center text-sm text-on-surface-variant">No holdings yet. Add a ticker on the left to start tracking.</td>
+        </tr>
+        {{end}}
+      </tbody>
+    </table>
+  </div>
+</div>
+{{end}}

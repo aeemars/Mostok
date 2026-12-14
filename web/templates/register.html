@@ -1,0 +1,39 @@
+{{define "title"}}Create Account - Stock Sentinel{{end}}
+{{define "content"}}
+<div class="max-w-md mx-auto mt-10">
+  <div class="glass-card rounded-2xl p-8 stagger-card">
+    <div class="flex items-center gap-3 mb-6">
+      <img src="/static/favicon.svg" alt="Stock Sentinel" class="w-10 h-10 rounded-xl"/>
+      <div>
+        <h1 class="font-display text-2xl font-bold text-on-surface">Create Account</h1>
+        <p class="text-xs text-on-surface-variant">Start monitoring portfolios with AI diagnostics</p>
+      </div>
+    </div>
+    <form method="POST" action="/register" data-async-feedback class="flex flex-col gap-4">
+      <input type="hidden" name="csrf_token" value="{{.CSRFToken}}"/>
+      <div>
+        <label class="block text-xs uppercase tracking-wider text-on-surface-variant mb-1.5">Username</label>
+        <input name="username" value="{{.Username}}" required minlength="3" maxlength="50" class="w-full rounded-lg bg-surface-high border border-outline-variant/40 px-3.5 py-2.5 text-sm text-on-surface focus:outline-none focus:border-primary"/>
+      </div>
+      <div>
+        <label class="block text-xs uppercase tracking-wider text-on-surface-variant mb-1.5">Email</label>
+        <input name="email" type="email" value="{{.Email}}" required class="w-full rounded-lg bg-surface-high border border-outline-variant/40 px-3.5 py-2.5 text-sm text-on-surface focus:outline-none focus:border-primary"/>
+      </div>
+      <div>
+        <label class="block text-xs uppercase tracking-wider text-on-surface-variant mb-1.5">Password (8+ chars)</label>
+        <input name="password" type="password" required minlength="8" maxlength="72" class="w-full rounded-lg bg-surface-high border border-outline-variant/40 px-3.5 py-2.5 text-sm text-on-surface focus:outline-none focus:border-primary"/>
+      </div>
+      <div>
+        <label class="block text-xs uppercase tracking-wider text-on-surface-variant mb-1.5">Confirm Password</label>
+        <input name="confirm_password" type="password" required minlength="8" maxlength="72" class="w-full rounded-lg bg-surface-high border border-outline-variant/40 px-3.5 py-2.5 text-sm text-on-surface focus:outline-none focus:border-primary"/>
+      </div>
+      <button type="submit" class="btn-press mt-2 w-full py-2.5 rounded-lg bg-primary text-surface font-semibold text-sm hover:opacity-95">
+        <span class="btn-label">Create Account</span>
+      </button>
+    </form>
+    <p class="mt-6 text-center text-xs text-on-surface-variant">
+      Already registered? <a href="/login" class="text-primary hover:underline font-medium">Sign in</a>
+    </p>
+  </div>
+</div>
+{{end}}

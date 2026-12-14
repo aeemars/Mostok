@@ -1,0 +1,31 @@
+{{define "title"}}Sign in - Stock Sentinel{{end}}
+{{define "content"}}
+<div class="max-w-md mx-auto mt-12">
+  <div class="glass-card rounded-2xl p-8 stagger-card">
+    <div class="flex items-center gap-3 mb-6">
+      <img src="/static/favicon.svg" alt="Stock Sentinel" class="w-10 h-10 rounded-xl"/>
+      <div>
+        <h1 class="font-display text-2xl font-bold text-on-surface">Sign in</h1>
+        <p class="text-xs text-on-surface-variant">Access your Stock Sentinel portfolios</p>
+      </div>
+    </div>
+    <form method="POST" action="/login" data-async-feedback class="flex flex-col gap-4">
+      <input type="hidden" name="csrf_token" value="{{.CSRFToken}}"/>
+      <div>
+        <label class="block text-xs uppercase tracking-wider text-on-surface-variant mb-1.5">Username or Email</label>
+        <input name="identifier" value="{{.Identifier}}" required autocomplete="username" class="w-full rounded-lg bg-surface-high border border-outline-variant/40 px-3.5 py-2.5 text-sm text-on-surface focus:outline-none focus:border-primary"/>
+      </div>
+      <div>
+        <label class="block text-xs uppercase tracking-wider text-on-surface-variant mb-1.5">Password</label>
+        <input name="password" type="password" required autocomplete="current-password" class="w-full rounded-lg bg-surface-high border border-outline-variant/40 px-3.5 py-2.5 text-sm text-on-surface focus:outline-none focus:border-primary"/>
+      </div>
+      <button type="submit" class="btn-press mt-2 w-full py-2.5 rounded-lg bg-primary text-surface font-semibold text-sm hover:opacity-95">
+        <span class="btn-label">Sign in</span>
+      </button>
+    </form>
+    <p class="mt-6 text-center text-xs text-on-surface-variant">
+      Don't have an account? <a href="/register" class="text-primary hover:underline font-medium">Create one</a>
+    </p>
+  </div>
+</div>
+{{end}}

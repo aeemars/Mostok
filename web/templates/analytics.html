@@ -1,0 +1,39 @@
+{{define "title"}}Analytics - Stock Sentinel{{end}}
+{{define "content"}}
+<div class="mb-6">
+  <h1 class="font-display text-3xl font-bold text-on-surface">Portfolio Analytics</h1>
+  <p class="text-sm text-on-surface-variant mt-1">Aggregate allocation and holdings breakdown across your accounts.</p>
+</div>
+
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+  <div class="glass-card rounded-xl p-5 stagger-card">
+    <p class="text-[11px] uppercase tracking-wider text-on-surface-variant">Total Market Value</p>
+    <p class="font-mono text-3xl font-semibold text-primary mt-1">${{printf "%.2f" .TotalValue}}</p>
+  </div>
+  <div class="glass-card rounded-xl p-5 stagger-card">
+    <p class="text-[11px] uppercase tracking-wider text-on-surface-variant">Total Holdings</p>
+    <p class="font-mono text-3xl font-semibold text-secondary mt-1">{{.TotalHoldings}}</p>
+  </div>
+  <div class="glass-card rounded-xl p-5 stagger-card">
+    <p class="text-[11px] uppercase tracking-wider text-on-surface-variant">Unique Tickers</p>
+    <p class="font-mono text-3xl font-semibold text-tertiary mt-1">{{.UniqueTickers}}</p>
+  </div>
+</div>
+
+<div class="glass-card rounded-xl p-6 stagger-card">
+  <h2 class="font-display text-base font-semibold text-on-surface mb-4">Allocation by Portfolio</h2>
+  <div class="space-y-3">
+    {{range .PortfolioStats}}
+    <div class="flex items-center justify-between p-3 rounded-lg bg-surface-high/50 border border-outline-variant/20">
+      <div>
+        <p class="font-medium text-sm text-on-surface">{{.Name}}</p>
+        <p class="text-xs text-on-surface-variant">{{.Holdings}} holdings</p>
+      </div>
+      <span class="font-mono text-sm font-semibold text-primary">${{printf "%.2f" .Value}}</span>
+    </div>
+    {{else}}
+    <p class="text-sm text-on-surface-variant">No portfolio data yet.</p>
+    {{end}}
+  </div>
+</div>
+{{end}}

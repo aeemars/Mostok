@@ -4,6 +4,7 @@ package main
 import (
 	"context"
 	"errors"
+	"io/fs"
 	"log/slog"
 	"net/http"
 	"os"
@@ -17,7 +18,9 @@ import (
 	"github.com/aeemars/stock-sentinel/internal/market"
 	"github.com/aeemars/stock-sentinel/internal/middleware"
 	"github.com/aeemars/stock-sentinel/internal/scheduler"
+	"github.com/aeemars/stock-sentinel/internal/views"
 	"github.com/aeemars/stock-sentinel/internal/workflow"
+	"github.com/aeemars/stock-sentinel/web"
 )
 
 func main() {
@@ -37,10 +40,18 @@ func main() {
 		return workflow.RunRootWorkflow(jobCtx, pool, cfg, nil, nil)
 	})
 
+	renderer, err := views.NewRenderer()
+	if err != nil {
+		slog.Error("failed to load HTML templates", "err", err)
+		os.Exit(1)
+	}
+
 	mkt := market.NewClient()
-	srvHandlers := handlers.NewServer(cfg, pool, mkt, nil)
+	srvHandlers := handlers.NewServer(cfg, pool, mkt, renderer)
 
 	mux := http.NewServeMux()
+	staticFS, _ := fs.Sub(web.Assets, "static")
+	mux.Handle("GET /static/", http.StripPrefix("/static/", http.FileServer(http.FS(staticFS))))
 	srvHandlers.RegisterRoutes(mux)
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")

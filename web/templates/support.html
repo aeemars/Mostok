@@ -1,0 +1,33 @@
+{{define "title"}}Support - Stock Sentinel{{end}}
+{{define "content"}}
+<div class="max-w-xl">
+  <h1 class="font-display text-3xl font-bold text-on-surface mb-2">Support</h1>
+  <p class="text-sm text-on-surface-variant mb-6">Send a bug report, feature request, or question to the team.</p>
+
+  <div class="glass-card rounded-xl p-6 stagger-card">
+    <form method="POST" action="/support/contact" data-async-feedback class="flex flex-col gap-4">
+      <input type="hidden" name="csrf_token" value="{{.CSRFToken}}"/>
+      <div>
+        <label class="block text-xs uppercase tracking-wider text-on-surface-variant mb-1.5">Category</label>
+        <select name="category" class="w-full rounded-lg bg-surface-high border border-outline-variant/40 px-3 py-2 text-sm text-on-surface">
+          <option value="question">Question</option>
+          <option value="bug">Bug</option>
+          <option value="feature">Feature</option>
+          <option value="feedback">Feedback</option>
+        </select>
+      </div>
+      <div>
+        <label class="block text-xs uppercase tracking-wider text-on-surface-variant mb-1.5">Subject</label>
+        <input name="subject" required class="w-full rounded-lg bg-surface-high border border-outline-variant/40 px-3 py-2 text-sm text-on-surface focus:outline-none focus:border-primary"/>
+      </div>
+      <div>
+        <label class="block text-xs uppercase tracking-wider text-on-surface-variant mb-1.5">Message</label>
+        <textarea name="message" rows="5" required class="w-full rounded-lg bg-surface-high border border-outline-variant/40 px-3 py-2 text-sm text-on-surface focus:outline-none focus:border-primary"></textarea>
+      </div>
+      <button type="submit" class="btn-press px-4 py-2.5 rounded-lg bg-primary text-surface text-sm font-semibold">
+        <span class="btn-label">Send Message</span>
+      </button>
+    </form>
+  </div>
+</div>
+{{end}}

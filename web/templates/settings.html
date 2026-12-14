@@ -1,0 +1,22 @@
+{{define "title"}}Settings - Stock Sentinel{{end}}
+{{define "content"}}
+<div class="max-w-2xl">
+  <h1 class="font-display text-3xl font-bold text-on-surface mb-2">Settings</h1>
+  <p class="text-sm text-on-surface-variant mb-6">Account profile and runtime details.</p>
+
+  <div class="glass-card rounded-xl p-6 space-y-4 stagger-card">
+    <div class="flex justify-between py-2 border-b border-outline-variant/20 text-sm">
+      <span class="text-on-surface-variant">Username</span>
+      <span class="font-mono text-on-surface">{{.User.Username}}</span>
+    </div>
+    <div class="flex justify-between py-2 border-b border-outline-variant/20 text-sm">
+      <span class="text-on-surface-variant">Email</span>
+      <span class="font-mono text-on-surface">{{.User.Email}}</span>
+    </div>
+    <div class="flex justify-between py-2 text-sm">
+      <span class="text-on-surface-variant">Member Since</span>
+      <span class="font-mono text-on-surface">{{.User.CreatedAt.Format "Jan 02, 2006"}}</span>
+    </div>
+  </div>
+</div>
+{{end}}
