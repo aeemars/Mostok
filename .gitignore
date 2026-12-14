@@ -1,0 +1,32 @@
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Build artifacts & binaries
+bin/
+stock-sentinel
+*.exe
+*.dll
+*.so
+*.dylib
+
+# Go test, coverage & workspace files
+*.test
+*.out
+coverage.*
+go.work
+go.work.sum
+
+# Logs & temporary files
+*.log
+tmp/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
