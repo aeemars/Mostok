@@ -13,7 +13,7 @@ test:
 	go test -v ./...
 
 build:
-	CGO_ENABLED=0 go build -o bin/stock-sentinel ./cmd/server
+	go build -o bin/stock-sentinel ./cmd/server
 
 run:
 	go run ./cmd/server

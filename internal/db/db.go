@@ -4,6 +4,7 @@ package db
 import (
 	"context"
 	"errors"
+	"net"
 	"net/url"
 	"strings"
 
@@ -53,6 +54,10 @@ func InitDB(ctx context.Context, rawURL string) (*pgxpool.Pool, error) {
 		cfg.MaxConns = 10
 	}
 	cfg.MinConns = 1
+
+	// Use the system/cgo resolver so systemd-resolved stub timeouts on pure-Go UDP DNS are avoided.
+	resolver := &net.Resolver{PreferGo: false}
+	cfg.ConnConfig.LookupFunc = resolver.LookupHost
 
 	pool, err := pgxpool.NewWithConfig(ctx, cfg)
 	if err != nil {
